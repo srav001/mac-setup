@@ -55,12 +55,13 @@ export function reapOrphans(known) {
   for (const pid of known.keys()) if (all.get(pid) === 1 || known.has(all.get(pid))) { try { process.kill(pid, 'SIGKILL'); } catch {} }
 }
 
-// Validate the flags shared by gpt-session and gpt-batch. Returns the service tier: fast (priority) only with --fast.
-export function checkRun({ model, effort, cwd, fast }) {
+// Validate the flags shared by gpt-session and gpt-batch. Returns the service tier: Sol ultrafast, Terra priority, unless --tier overrides it.
+export function checkRun({ model, effort, cwd, tier = model === 'gpt-6.2-sol' ? 'ultrafast' : 'priority' }) {
   if (!['gpt-6.1-terra', 'gpt-6.2-sol'].includes(model)) throw new Error('--model must be gpt-6.1-terra or gpt-6.2-sol');
   if (!['low', 'medium', 'high', 'xhigh'].includes(effort)) throw new Error('--effort must be low, medium, high or xhigh');
   if (!cwd || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) throw new Error('--cwd must be an existing directory');
-  return fast ? 'priority' : 'default';
+  if (!['default', 'priority', ...(model === 'gpt-6.2-sol' ? ['ultrafast'] : [])].includes(tier)) throw new Error(`--tier for ${model} must be default, priority${model === 'gpt-6.2-sol' ? ' or ultrafast' : ''}`);
+  return tier;
 }
 
 // Pipes are async on macOS: make stdout/stderr blocking so process.exit() cannot drop buffered output.

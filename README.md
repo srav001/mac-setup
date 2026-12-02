@@ -38,7 +38,7 @@ See [MANUAL.md](MANUAL.md) for what a script cannot do.
 
 ## Tinycast updates
 
-Tinycast 0.12.15 is signed by its developer and notarized by Apple; it does not need to be self-signed or have quarantine removed. Check a future release before changing its security settings:
+Tinycast 0.17.0 is signed by its developer and notarized by Apple; it does not need to be self-signed or have quarantine removed. Check a future release before changing its security settings:
 
 ```sh
 codesign -dv --verbose=2 /Applications/Tinycast.app

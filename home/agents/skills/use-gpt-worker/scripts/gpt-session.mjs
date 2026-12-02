@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Persistent Codex app-server session for a GPT worker. Usage: gpt-session.mjs <cmd> <dir> [args]
-//   start <dir> --cwd C --model gpt-6.1-terra|gpt-6.2-sol --effort low|medium|high|xhigh [--fast]   start server + thread
+//   start <dir> --cwd C --model gpt-6.1-terra|gpt-6.2-sol --effort low|medium|high|xhigh [--tier default|priority|ultrafast]   start server + thread
 //   send <dir> "text" [--timeout SEC]   run a turn until it ends; prints only its final message (events go to events.log; default timeout 1800s)
 //   steer <dir> "text"                  add guidance to the running turn
 //   interrupt <dir>                     stop the running turn
@@ -141,7 +141,7 @@ async function main() {
   heartbeat();
   if (cmd === 'start') {
     const model = flag('model'), effort = flag('effort'), cwd = flag('cwd');
-    const s = { model, effort, cwd, tier: checkRun({ model, effort, cwd, fast: rest.includes('--fast') }), fullAccess: rest.includes('--full-access') };
+    const s = { model, effort, cwd, tier: checkRun({ model, effort, cwd, tier: flag('tier') }), fullAccess: rest.includes('--full-access') };
     try { fs.writeFileSync(F('lock'), '', { flag: 'wx' }); } catch { die(`${dir} already has a session; stop it and use a new dir`); }
     try {
       const { port } = await launchServer();

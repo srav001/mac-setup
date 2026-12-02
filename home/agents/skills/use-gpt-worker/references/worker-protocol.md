@@ -6,7 +6,7 @@ You own each session: the worker implements; you specify, verify, steer and corr
 
 ## Two tools (scripts in `scripts/`, run with `node`)
 
-**Always run the worker in a background shell.** `send`, `gpt-batch.mjs`, and any `codex exec` run through Bash with `run_in_background: true` — never in the foreground, never waited on (no `sleep`, no polling loop). Keep working; the harness notifies you when the command exits, then read its output (`events.log`, `tail`, or the batch `<outDir>`). The quick control calls (`start`, `steer`, `interrupt`, `tail`, `status`, `result`, `read`, `stop`) return in seconds and run normally.
+**Always run the worker in background mode.** `send`, `gpt-batch.mjs`, and any `codex exec` must run in background mode using **only** whichever available shell/command tool natively supports background execution (a `background` or `run_in_background` parameter). Why: (1) so the main agent can launch other workers in parallel and keep doing its own work without blocking, and (2) so the user can still talk to the main agent while workers run — to check progress, add work, steer workers, or stop them. **Never** fall back to a blocking foreground shell when a background-capable shell tool exists (even if that tool does not auto-notify on exit), and never fake backgrounding with `&` or `nohup` inside a foreground call. Launch all independent workers first and keep working while they run. **Never run `sleep`, never wait in a loop, and never poll** — both foreground execution and `sleep` block the turn and defeat background mode. If you have no other work left, end your turn and wait for the notification (or, if your tool doesn't auto-notify, briefly state the running worker/command ID so the user can talk to you or ask to check progress). The quick control calls (`start`, `steer`, `interrupt`, `tail`, `status`, `result`, `read`, `stop`) return in seconds and run normally.
 
 Verified against `codex-cli 0.169.0`; re-verify if the CLI version changes.
 
@@ -15,7 +15,7 @@ Verified against `codex-cli 0.169.0`; re-verify if the CLI version changes.
 One persistent `codex app-server` thread per job. The thread keeps its context across turns; you can watch it, steer it, and interrupt it.
 
 ```bash
-G=/Users/sravan/.claude/skills/use-gpt-worker/scripts/gpt-session.mjs
+G=~/.agents/skills/use-gpt-worker/scripts/gpt-session.mjs
 J=<scratchpad>/session-<job>
 node $G start $J --cwd <repo> --model <model> --effort <effort>
 node $G send $J "<brief or follow-up>"     # runs the turn; prints only the final message
@@ -28,7 +28,7 @@ node $G read $J                            # full thread history (JSON)
 node $G stop $J                            # always stop when the job ends
 ```
 
-- `send`'s output is just the worker's final message, like a subagent's report; every event goes to `events.log`. Use `tail` to see where a running turn is, and `read` for the full history only when the final message isn't enough. `send` waits until the turn finishes, so it always runs in the background (`run_in_background: true`); call `steer`/`interrupt` separately while it runs.
+- `send`'s output is just the worker's final message, like a subagent's report; every event goes to `events.log`. Use `tail` to see where a running turn is, and `read` for the full history only when the final message isn't enough. `send` waits until the turn finishes, so always run it in background mode using your background-capable shell tool; call `steer`/`interrupt` separately while it runs.
 - The first `send` should be the brief (point to the brief file: "Read <path> and do it").
 - **Permissions:** sandbox `workspace-write`, network on, approvals `on-request` routed to **auto-review** (`approvals_reviewer=auto_review`): when a command needs to leave the sandbox, a separate reviewer agent approves or denies it — no human prompt, and never `danger-full-access`. The reviewer changes who approves, not what is possible: it can't widen the sandbox. A denial comes back to the worker as a failed command. Still tell the worker in the brief not to commit, push, or touch anything outside the workspace.
 - **Exit codes:** 0 ok · 1 error · 2 server problem · 3 turn timed out (`--timeout SEC`, default 1800; the turn is interrupted) · 4 turn failed/interrupted · 130 client was signalled (`send` only) (the turn keeps running; use `tail`/`steer`/`interrupt`).
@@ -40,11 +40,11 @@ node $G stop $J                            # always stop when the job ends
 Only for one-off jobs that need no steering or follow-up: once a run starts you can't interact with it. Each job is its own `codex exec` run, in parallel.
 
 ```bash
-node /Users/sravan/.claude/skills/use-gpt-worker/scripts/gpt-batch.mjs jobs.json <outDir> \
+node ~/.agents/skills/use-gpt-worker/scripts/gpt-batch.mjs jobs.json <outDir> \
   --cwd <repo> --model <model> --effort <effort> [--max 4]
 ```
 
-Run it in the background (`run_in_background: true`); you are notified when every job has finished. `jobs.json` is `[{"id":"case-1","prompt":"..."}, ...]`. Results land in `<outDir>/<id>.txt` (final message), `.jsonl` (full events), `.err`, plus `summary.json` (per-job status: ok / failed / error / timeout / aborted / not-run). Exit is 0 only if every job succeeded (130 if aborted); `--timeout SEC` (default 1800) kills a stuck job; Ctrl-C/SIGTERM kills all running jobs. A worker's `.txt` is its own summary — verify it like any other claim.
+Run it in background mode using your background-capable shell tool; once every job has finished, check its results. `jobs.json` is `[{"id":"case-1","prompt":"..."}, ...]`. Results land in `<outDir>/<id>.txt` (final message), `.jsonl` (full events), `.err`, plus `summary.json` (per-job status: ok / failed / error / timeout / aborted / not-run). Exit is 0 only if every job succeeded (130 if aborted); `--timeout SEC` (default 1800) kills a stuck job; Ctrl-C/SIGTERM kills all running jobs. A worker's `.txt` is its own summary — verify it like any other claim.
 
 Shared helpers live in `scripts/lib/appserver.mjs`. Reuse them for any new tool instead of copying.
 
