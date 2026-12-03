@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fire-and-forget parallel `codex exec` runs (independent checks / edge cases).
-// Usage: gpt-batch.mjs <jobs.json> <outDir> --cwd C --model gpt-6.1-terra|gpt-6.2-sol --effort low|medium|high|xhigh [--tier default|priority|ultrafast] [--max N] [--timeout SEC]
+// Usage: gpt-batch.mjs <jobs.json> <outDir> --cwd C --model gpt-6.1-terra|gpt-6.2-sol --effort low|medium|high|xhigh [--fast] [--max N] [--timeout SEC]
 // jobs.json: [{ "id": "case-1", "prompt": "..." }, ...]
 // Writes <outDir>/<id>.txt (final message), .jsonl (events), .err, and <outDir>/summary.json.
 // Exit 0 only if every job exited 0. Ctrl-C / SIGTERM kills every running job (whole process groups).
@@ -17,7 +17,7 @@ const model = flag('model'), effort = flag('effort'), cwd = flag('cwd');
 const max = Number(flag('max', 4)), timeoutMs = Number(flag('timeout', 1800)) * 1000;
 if (!jobsFile || !outDir) die('usage: gpt-batch.mjs <jobs.json> <outDir> --cwd C --model M --effort E');
 let tier;
-try { tier = checkRun({ model, effort, cwd, tier: flag('tier') }); } catch (e) { die(e.message); }
+try { tier = checkRun({ model, effort, cwd, fast: rest.includes('--fast') }); } catch (e) { die(e.message); }
 if (!(max >= 1) || !(timeoutMs > 0)) die('--max and --timeout must be positive numbers');
 
 let jobs;

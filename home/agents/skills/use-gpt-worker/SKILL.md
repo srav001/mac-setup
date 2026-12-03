@@ -26,7 +26,7 @@ GPT workers are the default subagents for every task, without the user asking. U
 
    Terra does only two kinds of work: search, exploration and research, and Chrome/Ardia and computer use. Only Terra does computer use; Sol never drives a browser or app. Terra stays on 6.1; Sol is always 6.2.
 
-4. **Tier:** by default Sol runs on `ultrafast` and Terra on `priority` (fast). Pass `--tier default|priority|ultrafast` only when the user asks for a different one (`ultrafast` is Sol only).
+4. **Tier:** default only. Pass `--fast` (priority tier) only when the user asks.
 5. Honor an explicit model or effort request from the user. Never `max` or `ultra` (the scripts reject both).
 
 ## Escalating
@@ -93,10 +93,10 @@ Don't use this skill when the job is faster to do yourself than to specify, or t
 Run it read-only at `xhigh`, in background mode using your background-capable shell tool:
 
 ```bash
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh -c service_tier=ultrafast -s read-only "<brief>" < /dev/null
+codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh -s read-only "<brief>" < /dev/null
 ```
 
-Change `service_tier` only when the user asks for a different tier.
+Add `-c service_tier=priority` only when the user asks for fast.
 
 The review is two thorough passes, and the brief asks for both by name, simplification first and bugs second, with a per-file answer for each. Never brief Sol for bugs alone.
 
