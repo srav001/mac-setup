@@ -7,6 +7,8 @@ git clone https://github.com/srav001/mac-setup.git ~/mac-setup
 ~/mac-setup/setup.sh
 ```
 
+On first install, choose a separate signing password when prompted for the TinyMic Dev keychain. Do not reuse your Mac password.
+
 Enter the administrator password once, sign in to GitHub in the browser when asked, and click **Change** on each file-type dialog. Progress goes to `setup.log`. An agent can watch it: see [AGENTS.md](AGENTS.md).
 
 1. `1-tools.sh`: Command Line Tools, Homebrew and the `Brewfile` tools, OpenCode first.
@@ -15,6 +17,8 @@ Enter the administrator password once, sign in to GitHub in the browser when ask
 4. `4-agents.sh`: links the Claude Code and Codex instructions and settings, copies the basic Codex `config.toml` if none exists, and installs or updates Claude Code, Codex and OpenCode.
 5. `5-rex-neovim.sh`: builds `~/Applications/Rex Neovim.app` and makes it the default app for text/code files. Each file opens in its own Rex session/window and is selected automatically when Remote Control is enabled (see `MANUAL.md`).
 6. `6-macos.sh`: turns Spotlight indexing off, deletes its index, and sets the wallpaper.
+7. `7-tinycast.sh`: installs Tinycast if missing and registers a per-user login job. It opens Tinycast in the background once per login, so you can still quit it.
+8. `8-tinymic.sh`: installs [TinyMic](https://github.com/srav001/tiny-mic) on Apple silicon with macOS 26 or later. It exports the offline Nano model using the pinned engine and runs TinyMic’s installer. Existing installations and complete models are left alone.
 
 Files under `home/` are linked, not copied, so editing them on the Mac edits this repo. Commit those changes.
 
