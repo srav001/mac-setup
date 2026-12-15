@@ -20,11 +20,11 @@ GPT workers are the default subagents for every task, without the user asking. U
    | `gpt-6.2-sol` | `low` | the default for targeted edits and smaller changes |
    | `gpt-6.2-sol` | `medium` | much more complex work only, or after a Sol `low` worker's output is bad or it fails twice on the same job |
    | `gpt-6.2-sol` | `high` | after a Sol `medium` worker's output is bad or it fails twice on the same job |
-   | `gpt-6.2-sol` | `xhigh` | every review, always |
+   | `gpt-6.3-astra` | `xhigh` | every review, always |
    | `gpt-6.1-terra` | `high` | the default for all search, exploration and research; computer use and browser work |
    | `gpt-6.1-terra` | `xhigh` | very serious or complex exploration and computer use; after a Terra `high` worker's output is bad or it fails twice on the same job; and UI checks: confirming a change landed, emulating a real user, and comparing screenshots whole and part by part |
 
-   Terra does only two kinds of work: search, exploration and research, and Chrome/Ardia and computer use. Only Terra does computer use; Sol never drives a browser or app. Terra stays on 6.1; Sol is always 6.2.
+   Terra does only two kinds of work: search, exploration and research, and Chrome/Ardia and computer use. Only Terra does computer use; Sol and Astra never drive a browser or app. Terra stays on 6.1; Sol is always 6.2; Astra (`gpt-6.3-astra`) is always 6.3 for reviews.
 
 4. **Tier:** default only. Pass `--fast` (priority tier) only when the user asks.
 5. Honor an explicit model or effort request from the user. Never `max` or `ultra` (the scripts reject both).
@@ -85,20 +85,20 @@ Don't use this skill when the job is faster to do yourself than to specify, or t
 1. Read each worker's output and the diff it left (`git status`, `git diff`).
 2. Confirm material claims yourself: read the code, run the checks, open the screenshots.
 3. Separate verified, plausible-but-unchecked, and wrong/incomplete.
-4. Get a Sol review (below).
+4. Get an Astra review (below).
 5. Tell the user what changed, how it was verified, and what remains.
 
-## Sol review
+## Astra review
 
 Run it read-only at `xhigh`, in background mode using your background-capable shell tool:
 
 ```bash
-codex exec -m gpt-6.2-sol -c model_reasoning_effort=xhigh -s read-only "<brief>" < /dev/null
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=xhigh -s read-only "<brief>" < /dev/null
 ```
 
 Add `-c service_tier=priority` only when the user asks for fast.
 
-The review is two thorough passes, and the brief asks for both by name, simplification first and bugs second, with a per-file answer for each. Never brief Sol for bugs alone.
+The review is two thorough passes, and the brief asks for both by name, simplification first and bugs second, with a per-file answer for each. Never brief Astra for bugs alone.
 
 1. **Simplification** (carries the most weight). Read every changed line and reduce the code while keeping behaviour and guarantees the same:
    - remove unnecessary checks, guards, flags and re-validation of values already guaranteed;
@@ -111,7 +111,7 @@ The review is two thorough passes, and the brief asks for both by name, simplifi
 
 Scope: non-UI work, the code only. UI work, the code plus part-by-part screenshot comparisons against criteria you write.
 
-Accept a finding only once you confirm it (with numbers for performance claims). Note far-fetched or very minor findings as not fixed, with the reason. Stop after 2 or 3 rounds.
+Accept a finding only once you confirm it (with numbers for performance claims). Note far-fetched or very minor findings as not fixed, with the reason. **Loop rule (cap at 3 rounds):** stop after Round 1 only if Round 1 makes zero code edits. Any edit made from a review round requires another review round on the updated diff (up to 3 rounds max). Never mark review fixes verified without a clean follow-up round.
 
 ## Constraints
 
