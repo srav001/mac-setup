@@ -98,20 +98,23 @@ codex exec -m gpt-6.3-astra -c model_reasoning_effort=xhigh -s read-only "<brief
 
 Add `-c service_tier=priority` only when the user asks for fast.
 
-The review is two thorough passes, and the brief asks for both by name, simplification first and bugs second, with a per-file answer for each. Never brief Astra for bugs alone.
+The review is three thorough passes. The brief asks for each by name, in this order, with a per-file answer for each; never brief Astra for bugs alone.
 
-1. **Simplification** (carries the most weight). Read every changed line and reduce the code while keeping behaviour and guarantees the same:
-   - remove unnecessary checks, guards, flags and re-validation of values already guaranteed;
-   - remove unwanted and near-duplicate paths, single-use helpers and wrappers, and anything dead;
+1. **Rules.** Check the change against the project's own design and code rules, never against what nearby code does. Name each decision that reads a boolean, `null`, an optional field or a missing record; each lifecycle spread across several fields instead of one explicit state machine; each second way of doing an existing operation; and each write that bypasses the data's owner.
+2. **Simplification** (carries the most weight). Read every changed line and reduce it while behaviour and guarantees stay the same:
+   - cut unnecessary checks, guards, flags and re-validation of values already guaranteed;
+   - cut near-duplicate paths, single-use helpers and wrappers, and anything dead;
    - simplify the logic, especially fixes stacked on earlier fixes across review rounds;
-   - check the code uses the project's correct patterns and replace what does not.
+   - replace anything that doesn't use the project's correct patterns.
 
    Report per file: what was cut or simplified, and lines before and after.
-2. **Bugs:** real and possible bugs.
+3. **Bugs** a real user could hit in normal use of the product.
 
 Scope: non-UI work, the code only. UI work, the code plus part-by-part screenshot comparisons against criteria you write.
 
-Accept a finding only once you confirm it (with numbers for performance claims). Note far-fetched or very minor findings as not fixed, with the reason. **Loop rule (cap at 3 rounds):** stop after Round 1 only if Round 1 makes zero code edits. Any edit made from a review round requires another review round on the updated diff (up to 3 rounds max). Never mark review fixes verified without a clean follow-up round.
+**Which findings to accept.** A reproduction shows a finding is possible, not that it matters. Accept a finding only when a real user could hit it in normal use of the product, and confirm it yourself (with numbers for performance claims). Reject constructed cases (invented layouts, adversarial inputs, unusual timing) even when reproduced, and very minor ones; list them as not fixed, with the reason. When unsure, ask the user instead of fixing.
+
+**Rounds.** At most 3 review rounds per change in total, follow-up commits included. Stop after round 1 only if it led to no code edits; any edit from a round needs another round on the updated diff. After round 3, stop and report what remains to the user; never start a new series. Review fixes count as verified only after a clean follow-up round.
 
 ## Constraints
 

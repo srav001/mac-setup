@@ -41,7 +41,7 @@ Diagnose and solve code problems using the approach below.
 <diagnosis>
 ## How to decide what to do
 
-Do what is correct and serves the goal. Never use ROI, cost, effort, rarity, or another product making the same mistake to justify leaving something knowingly wrong or incomplete.
+Do what is correct and serves the goal. Never use ROI, cost, effort, or another product making the same mistake to justify leaving something knowingly wrong or incomplete. Rarity never justifies leaving a bug real users hit; a case no real user would encounter is not a bug and is not fixed.
 
 Stop short only when the correct result is demonstrably impossible with the available tools or capabilities. Difficulty, time, or effort are not blockers. When feasibility is uncertain, test and measure before declaring a limit.
 
@@ -49,14 +49,14 @@ Present choices by correctness, feasibility, and real capability tradeoffs—not
 
 ## Fixing bugs
 
-Before fixing a bug, identify its root cause: why the design allowed it and whether the same structure permits a wider class of bugs.
+Before fixing a bug, identify its root cause: why the design allowed it and whether the same structure permits a wider class of realistic bugs.
 
-Fix the root cause completely so the entire bug class cannot recur. Refactor the design when needed to make the correct behavior structural and the code simpler, using the least code without sacrificing correctness, performance, or quality.
+Fix the root cause completely so that realistic bug class cannot recur. Refactor the design when needed to make the correct behavior structural and the code simpler, using the least code without sacrificing correctness, performance, or quality.
 
 Do not use symptom patches, guards, special cases, workarounds, follow-up TODOs, effort, or time as substitutes for completing the correct root-cause fix.
 </diagnosis>
 
-IMPORTANTLY: Root-cause analysis and a complete root-cause fix are **always** required; refactor whenever needed to eliminate the entire bug class and produce the simplest correct solution with the least possible code.
+IMPORTANTLY: Root-cause analysis and a complete root-cause fix are **always** required; refactor whenever needed to eliminate the realistic bug class and produce the simplest correct solution with the least possible code.
 
 Follow the engineering principles below strictly when working on code.
 
