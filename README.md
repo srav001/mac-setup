@@ -18,7 +18,7 @@ Enter the administrator password once, sign in to GitHub in the browser when ask
 5. `5-rex-neovim.sh`: builds `~/Applications/Rex Neovim.app` and makes it the default app for text/code files. Each file opens in its own Rex session/window and is selected automatically when Remote Control is enabled (see `MANUAL.md`).
 6. `6-macos.sh`: turns Spotlight indexing off, deletes its index, and sets the wallpaper.
 7. `7-tinycast.sh`: installs Tinycast if missing and registers a per-user login job. It opens Tinycast in the background once per login, so you can still quit it.
-8. `8-tinymic.sh`: installs [TinyMic](https://github.com/srav001/tiny-mic) on Apple silicon with macOS 26 or later. It exports the offline Nano model using the pinned engine and runs TinyMic’s installer. Existing installations and complete models are left alone.
+8. `8-tinymic.sh`: installs [TinyMic](https://github.com/srav001/tiny-mic) on Apple silicon with macOS 26 or later. It exports the offline Nano model using the pinned engine and runs TinyMic’s installer. Existing installations and complete models are left alone. At login, TinyMic opens once in the background if the app is present and executable. Login never builds or installs it.
 
 Files under `home/` are linked, not copied, so editing them on the Mac edits this repo. Commit those changes.
 
