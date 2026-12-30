@@ -13,18 +13,21 @@ GPT workers are the default subagents for every task, without the user asking. U
 
 1. **No Claude subagents** (Haiku, Sonnet) unless the user explicitly asks. GPT workers replace them, and you run every worker yourself.
 2. **Parallel by default.** Split the work into independent jobs (separate files, scenarios, searches, checks) and run several workers at once, each in its own background shell. Jobs that touch the same files stay in one worker.
-3. **Models** (state the choice to the user before starting):
+3. **Roles and models** (state the choice to the user before starting). Each role has one fixed model:
+   - the **worker**, Sol (`gpt-6.2-sol`): edits, changes and implementation;
+   - the **explorer**, Terra (`gpt-6.1-terra`): search, exploration and research, and Chrome/Ardia and computer use;
+   - the **reviewer**, Astra (`gpt-6.3-astra`): every review.
 
-   | Model | Effort | When |
-   | --- | --- | --- |
-   | `gpt-6.2-sol` | `low` | the default for targeted edits and smaller changes |
-   | `gpt-6.2-sol` | `medium` | much more complex work only, or after a Sol `low` worker's output is bad or it fails twice on the same job |
-   | `gpt-6.2-sol` | `high` | after a Sol `medium` worker's output is bad or it fails twice on the same job |
-   | `gpt-6.3-astra` | `xhigh` | every review, always |
-   | `gpt-6.1-terra` | `high` | the default for all search, exploration and research; computer use and browser work |
-   | `gpt-6.1-terra` | `xhigh` | very serious or complex exploration and computer use; after a Terra `high` worker's output is bad or it fails twice on the same job; and UI checks: confirming a change landed, emulating a real user, and comparing screenshots whole and part by part |
+   | Role | Model | Effort | When |
+   | --- | --- | --- | --- |
+   | worker | `gpt-6.2-sol` | `low` | the default for targeted edits and smaller changes |
+   | worker | `gpt-6.2-sol` | `medium` | much more complex work only, or after a Sol `low` worker's output is bad or it fails twice on the same job |
+   | worker | `gpt-6.2-sol` | `high` | after a Sol `medium` worker's output is bad or it fails twice on the same job |
+   | reviewer | `gpt-6.3-astra` | `high` | every review, always |
+   | explorer | `gpt-6.1-terra` | `high` | the default for all search, exploration and research; computer use and browser work |
+   | explorer | `gpt-6.1-terra` | `xhigh` | very serious or complex exploration and computer use; after a Terra `high` worker's output is bad or it fails twice on the same job; and UI checks: confirming a change landed, emulating a real user, and comparing screenshots whole and part by part |
 
-   Terra does only two kinds of work: search, exploration and research, and Chrome/Ardia and computer use. Only Terra does computer use; Sol and Astra never drive a browser or app. Terra stays on 6.1; Sol is always 6.2; Astra (`gpt-6.3-astra`) is always 6.3 for reviews.
+   The explorer does only those two kinds of work, and only the explorer drives a browser or app; the worker and the reviewer never do.
 
 4. **Tier:** default only. Pass `--fast` (priority tier) only when the user asks.
 5. Honor an explicit model or effort request from the user. Never `max` or `ultra` (the scripts reject both).
@@ -90,10 +93,10 @@ Don't use this skill when the job is faster to do yourself than to specify, or t
 
 ## Astra review
 
-Run it read-only at `xhigh`, in background mode using your background-capable shell tool:
+Run it read-only at `high`, in background mode using your background-capable shell tool:
 
 ```bash
-codex exec -m gpt-6.3-astra -c model_reasoning_effort=xhigh -s read-only "<brief>" < /dev/null
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -s read-only "<brief>" < /dev/null
 ```
 
 Add `-c service_tier=priority` only when the user asks for fast.
@@ -108,13 +111,16 @@ The review is three thorough passes. The brief asks for each by name, in this or
    - replace anything that doesn't use the project's correct patterns.
 
    Report per file: what was cut or simplified, and lines before and after.
-3. **Bugs** a real user could hit in normal use of the product.
+3. **Bugs** a real user could hit in normal use of the product. The brief asks, for each bug, the concrete user steps that reach it.
 
 Scope: non-UI work, the code only. UI work, the code plus part-by-part screenshot comparisons against criteria you write.
 
-**Which findings to accept.** A reproduction shows a finding is possible, not that it matters. Accept a finding only when a real user could hit it in normal use of the product, and confirm it yourself (with numbers for performance claims). Reject constructed cases (invented layouts, adversarial inputs, unusual timing) even when reproduced, and very minor ones; list them as not fixed, with the reason. When unsure, ask the user instead of fixing.
+**Which findings to act on.**
 
-**Rounds.** At most 3 review rounds per change in total, follow-up commits included. Stop after round 1 only if it led to no code edits; any edit from a round needs another round on the updated diff. After round 3, stop and report what remains to the user; never start a new series. Review fixes count as verified only after a clean follow-up round.
+- **Rules and simplification findings: always apply them**, in every round, round 3 included, once you've confirmed behaviour and guarantees stay the same. They don't depend on a user hitting anything.
+- **Bug findings: fix only what a real user could hit in normal use of the product.** Reviewers often report hypothetical issues no user will ever meet: constructed cases (invented layouts, adversarial inputs, unusual timing or race windows), states the product can't reach, and far-off edge cases. Never work on these, even when the reviewer reproduces them: a reproduction shows a finding is possible, not that it matters. Skip very minor ones too. List each skipped finding as not fixed, with the reason. Confirm every bug you accept yourself (with numbers for performance claims). When unsure whether a real user could hit it, ask the user instead of fixing.
+
+**Rounds.** At most 3 review rounds per change in total, follow-up commits included. Stop after round 1 only if it led to no code edits; any edit from round 1 or 2 needs another round on the updated diff, and counts as verified only after a clean follow-up round. In round 3, still apply its rules and simplification findings and verify them with your own review and the checks, without a 4th round. Fix none of round 3's bug findings: stop and report them to the user to decide. Never start a new series.
 
 ## Constraints
 
