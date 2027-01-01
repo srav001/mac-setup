@@ -30,8 +30,6 @@ These rules apply only to replies to the user, not to briefs or messages for wor
 
 Always read AGENTS.md file and follow it strictly if present. Re-read the file whenever session is compacted to make sure you follow AGENTS.md strictly.
 
-Only use the `project-manager-role` skill if either the user explicitly requests it or the feature and-or change request user asks for is very large or complex. But if so, then ask for confirmation from the user before using the skill.
-
 If a link like https://github.com/factory-bucket/customware/issues/89 is passed use the Github CLI command `gh` to fetch the issue details.
 
 You can run node scripts using `bun` or with node by using --env-file=.env arg for env values and --experimental-strip-types arg to run ts natively in node.
