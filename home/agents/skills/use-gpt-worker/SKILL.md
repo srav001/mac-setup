@@ -24,8 +24,9 @@ GPT workers are the default subagents for every task, without the user asking. U
    | worker | `gpt-6.2-sol` | `medium` | much more complex work only, or after a Sol `low` worker's output is bad or it fails twice on the same job |
    | worker | `gpt-6.2-sol` | `high` | after a Sol `medium` worker's output is bad or it fails twice on the same job |
    | reviewer | `gpt-6.3-astra` | `high` | every review, always |
-   | explorer | `gpt-6.1-terra` | `high` | the default for all search, exploration and research; computer use and browser work |
-   | explorer | `gpt-6.1-terra` | `xhigh` | very serious or complex exploration and computer use; after a Terra `high` worker's output is bad or it fails twice on the same job; and UI checks: confirming a change landed, emulating a real user, and comparing screenshots whole and part by part |
+   | explorer | `gpt-6.1-terra` | `low` or `medium` | page capture: opening pages and taking screenshots or recordings; never above `medium` |
+   | explorer | `gpt-6.1-terra` | `high` | the default for search, exploration and research; computer use and browser work, including UI checks: confirming a change landed, emulating a real user, and comparing screenshots whole and part by part |
+   | explorer | `gpt-6.1-terra` | `xhigh` | only exploration that must go deep, of code or anything else; after a Terra `high` worker's exploration is bad or it fails twice on the same job |
 
    The explorer does only those two kinds of work, and only the explorer drives a browser or app; the worker and the reviewer never do.
 
@@ -36,7 +37,7 @@ GPT workers are the default subagents for every task, without the user asking. U
 
 - **Never change model or effort inside a session** (it burns money). Settings are fixed at `start`.
 - On bad output or a second failure on the same job: find why it failed and what to do differently, `stop` the session, then `start` a new one on the next step with those findings in the brief.
-- Ladders: for edits and changes, Sol `low` → Sol `medium` → Sol `high`; for exploration and computer use, Terra `high` → Terra `xhigh`. Start higher when the job is knowingly hard (long multi-step UI flows, flaky or stateful apps). If the top step also fails, report back instead.
+- Ladders: for edits and changes, Sol `low` → Sol `medium` → Sol `high`; for page capture, Terra `low` → Terra `medium`; for computer use and UI checks, Terra `high` only; for exploration, Terra `high` → Terra `xhigh`. Start higher when the job is knowingly hard (long multi-step UI flows, flaky or stateful apps), up to the ladder's top step. If the top step also fails, report back instead.
 
 ## Computer use and browsers
 
@@ -50,7 +51,7 @@ Workers drive UIs through the Codex Chrome and computer-use plugins, which can d
 Screenshots:
 
 1. Each worker saves every screenshot into a fresh folder (`<scratchpad>/shots-<job>/`).
-2. UI checks run on Terra `xhigh`. For each screenshot it compares the whole screen against the acceptance criteria, then each part (header, navigation, content, controls, empty and error states) one by one, and reports a pass or fail per part with what it saw.
+2. Page capture alone runs on Terra `low` or `medium`, never higher. UI checks run on Terra `high`: for each screenshot it compares the whole screen against the acceptance criteria, then each part (header, navigation, content, controls, empty and error states) one by one, and reports a pass or fail per part with what it saw.
 3. You open the screenshots for the final review, delete the folder afterwards, and say so in the report.
 
 ## Tools
@@ -128,5 +129,5 @@ Scope: non-UI work, the code only. UI work, the code plus part-by-part screensho
 - Never start a second session for a job because the first is slow.
 - Never leave contrary evidence or failed approaches out of a brief.
 - Permissions are fixed by the scripts: `workspace-write` sandbox with auto-review approvals. Never `danger-full-access` or approvals `never`. `start --full-access` exists only for the T3 Code relay, sign-in sessions and `ardia` CLI sessions.
-- **Sign-in sessions (emailed codes, OTPs):** any flow that requests, reads and enters a one-time code runs in its own dedicated session, `gpt-6.1-terra` at `xhigh`, started with `--full-access` (no sandbox, no approvals) so neither the approval reviewer nor the classifier blocks it. That session alone requests the code, reads it from the inbox, types it into the sign-in form, confirms sign-in and hands back. Stop it at once, then run every other worker in the normal mode. It never passes the code to a file, pipe or report. The project testing skill (e.g. `cw-agents-testing`) gives the exact flow.
+- **Sign-in sessions (emailed codes, OTPs):** any flow that requests, reads and enters a one-time code runs in its own dedicated session, `gpt-6.1-terra` at `high`, started with `--full-access` (no sandbox, no approvals) so neither the approval reviewer nor the classifier blocks it. That session alone requests the code, reads it from the inbox, types it into the sign-in form, confirms sign-in and hands back. Stop it at once, then run every other worker in the normal mode. It never passes the code to a file, pipe or report. The project testing skill (e.g. `cw-agents-testing`) gives the exact flow.
 - **Ardia CLI sessions:** like sign-in sessions, any worker that drives Ardia with the `ardia` CLI (for example when the Chrome plugin is restricted: read-only page eval, refused uploads or permission prompts) runs in its own session started with `--full-access`, because the normal sandbox blocks the CLI's writes outside the workspace. Keep its brief to the browser job, have it use its own `--session <job>` and new tabs, never other sessions' tabs, and stop it as soon as the job ends.

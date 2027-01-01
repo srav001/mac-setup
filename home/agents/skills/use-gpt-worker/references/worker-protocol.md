@@ -50,7 +50,7 @@ Shared helpers live in `scripts/lib/appserver.mjs`. Reuse them for any new tool 
 
 ## UI testing and screenshots
 
-For UI work the worker drives the app through the Codex Chrome and computer-use plugins. "Chrome" is Ardia (Chromium, ChatGPT extension installed); if the worker reports Chrome missing, it uses Ardia, never installs Chrome or launches a Playwright browser. Tell it to save every screenshot into a fresh temp folder (`<scratchpad>/shots-<job>/`). UI checks run on Terra `xhigh`: for each screenshot it compares the whole screen against the acceptance criteria, then each part one by one, and reports pass or fail per part. **You** still open the screenshots for the final review — do not accept the worker's description alone. Delete the folder when done and say so in the report. This applies to both tools.
+For UI work the worker drives the app through the Codex Chrome and computer-use plugins. "Chrome" is Ardia (Chromium, ChatGPT extension installed); if the worker reports Chrome missing, it uses Ardia, never installs Chrome or launches a Playwright browser. Tell it to save every screenshot into a fresh temp folder (`<scratchpad>/shots-<job>/`). Page capture and UI checks use the efforts in `SKILL.md`; for each screenshot a UI check compares the whole screen against the acceptance criteria, then each part one by one, and reports pass or fail per part. **You** still open the screenshots for the final review — do not accept the worker's description alone. Delete the folder when done and say so in the report. This applies to both tools.
 
 ## Verify after every turn
 
